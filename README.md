@@ -2,6 +2,14 @@
 
 MCP servers for self-hosted Atlassian products (Jira and Confluence Server/Data Center). They let an AI assistant such as Claude Code read and write your Jira and Confluence directly. A Bitbucket Cloud server is included too.
 
+## What you can do
+
+- Search, create and update Jira tickets, move them through the workflow, and change many tickets in one call.
+- Log, list and edit work logs, and move tickets between sprints.
+- Comment on tickets, attach files, link tickets, add watchers and generate release notes.
+- Search, read, create, patch, move and delete Confluence pages, and work with their comments and attachments.
+- Browse Bitbucket Cloud repositories, branches, files and commits, open and update pull requests, comment on them and check build status.
+
 ## Packages
 
 | Package                                    | npm                       | What it serves                                                                        |
