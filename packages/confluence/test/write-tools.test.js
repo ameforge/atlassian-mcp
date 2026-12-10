@@ -115,7 +115,7 @@ const tools = (register) => {
   return map;
 };
 
-test("delete_pages trashes every page and reports the one that failed", async () => {
+test("delete_pages trashes every page once and reports the one that failed", async () => {
   const sent = [];
   globalThis.fetch = async (url, init) => {
     sent.push(`${init.method} ${new URL(url, "http://x").pathname}`);
@@ -126,7 +126,7 @@ test("delete_pages trashes every page and reports the one that failed", async ()
   };
 
   const result = await tools(registerDeletePage).get("delete_pages")({
-    page_ids: ["1", "2", "3"],
+    page_ids: ["1", "2", "3", " 1"],
   });
 
   assert.equal(sent.length, 3);

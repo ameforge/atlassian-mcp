@@ -2,8 +2,7 @@
 export const runBatch = async (ids, fn) => {
   const lines = [];
   let failed = 0;
-  for (const raw of ids) {
-    const id = raw.trim();
+  for (const id of new Set(ids.map((raw) => raw.trim()))) {
     try {
       lines.push(await fn(id));
     } catch (err) {
