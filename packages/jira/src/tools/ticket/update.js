@@ -199,7 +199,6 @@ export const registerUpdateTicket = (
       delete fields.parent;
       changed.push(`issue type to "${issue_type}"`);
     }
-    // A sub-task keeps its old parent after the PUT; Jira only re-parents it through the Move form.
     if (
       parent_key !== undefined &&
       (await moveSubtaskParent(jira, forms, ticket_id, parent_key))
