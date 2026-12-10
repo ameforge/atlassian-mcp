@@ -55,7 +55,7 @@ export const registerBranchTools = (server, bbRequest) => {
         name_filter: z
           .string()
           .optional()
-          .describe("Part of the branch name, e.g. KJMTP2-7024 or release"),
+          .describe("Part of the branch name, e.g. ABC-101 or release"),
         repo_slug,
         workspace,
       }),
