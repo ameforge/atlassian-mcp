@@ -88,7 +88,7 @@ Read:
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `list_repos`       | Repositories sorted by slug, filtered by `project_key` or `name_filter`                                                                                |
 | `get_repo`         | Default branch, clone URLs, 5 recent commits, open PR count                                                                                            |
-| `get_file`         | File content at `ref`; over 100,000 characters it is cut, a binary file returns no content                                                             |
+| `get_file`         | File content at `ref`; over 100,000 characters it is cut and `next_offset` is set, pass it as `offset` to read on; a binary file returns no content    |
 | `list_files`       | Files and folders directly inside `path` at `ref`, with file sizes                                                                                     |
 | `list_branches`    | Branches with their last commit, newest first, filtered by `name_filter`                                                                               |
 | `get_branch`       | Head commit, whether it is the default branch, commits behind the default branch                                                                       |
