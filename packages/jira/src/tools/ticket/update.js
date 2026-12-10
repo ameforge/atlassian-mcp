@@ -8,7 +8,7 @@ import {
 } from "../../ticket-fields.js";
 import {estimateHint, withIssueTypes} from "../../valid-names.js";
 import {formSession} from "../../web-form.js";
-import {planTypeChange, runTypeWizard} from "./change-type.js";
+import {changeTypeByWizard} from "./change-type.js";
 import {moveSubtaskParent} from "./move-subtask.js";
 
 // Jira REST silently ignores some field writes (e.g. sub-task conversions), so re-read and compare.
@@ -182,33 +182,29 @@ export const registerUpdateTicket = (
     }
 
     // REST rejects a type change to a sub-task type and ignores one from it, so that goes via the wizard.
-    const typePlan =
-      issue_type !== undefined &&
-      (await planTypeChange(jira, ticket_id, issue_type, parent_key));
-    if (typePlan) {
-      delete fields.issuetype;
-      delete fields.parent;
-    }
-
     // Wizards precede the PUT so "nothing was changed" stays true; type first: converting sets the parent.
     const changed = [];
-    if (typePlan) {
-      await runTypeWizard(forms, typePlan, allow_field_loss);
+    if (
+      issue_type !== undefined &&
+      (await changeTypeByWizard(
+        jira,
+        forms,
+        ticket_id,
+        issue_type,
+        parent_key,
+        allow_field_loss,
+      ))
+    ) {
+      delete fields.issuetype;
+      delete fields.parent;
       changed.push(`issue type to "${issue_type}"`);
     }
-    if (parent_key !== undefined) {
-      const {id, fields: current} = await jira(
-        "GET",
-        `/issue/${ticket_id}?fields=parent`,
-      );
-      // A sub-task keeps its old parent after the PUT; Jira only re-parents it through the Move form.
-      if (
-        current.parent &&
-        current.parent.key.toLowerCase() !== parent_key.toLowerCase()
-      ) {
-        await moveSubtaskParent(forms, id, parent_key);
-        changed.push(`parent to ${parent_key}`);
-      }
+    // A sub-task keeps its old parent after the PUT; Jira only re-parents it through the Move form.
+    if (
+      parent_key !== undefined &&
+      (await moveSubtaskParent(jira, forms, ticket_id, parent_key))
+    ) {
+      changed.push(`parent to ${parent_key}`);
     }
 
     if (Object.keys(fields).length > 0 || body.update) {

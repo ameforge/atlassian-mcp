@@ -123,7 +123,7 @@ const runWizard = async (
  * @param {string} typeName
  * @param {string} [parentKey]
  */
-export const planTypeChange = async (jira, ticketId, typeName, parentKey) => {
+const planTypeChange = async (jira, ticketId, typeName, parentKey) => {
   const issue = await jira(
     "GET",
     `/issue/${ticketId}?fields=issuetype,status,project`,
@@ -161,12 +161,24 @@ export const planTypeChange = async (jira, ticketId, typeName, parentKey) => {
 };
 
 /**
+ * @param {Function} jira
  * @param {typeof import("../../web-form.js").formSession} forms
- * @param {NonNullable<Awaited<ReturnType<typeof planTypeChange>>>} plan
+ * @param {string} ticketId
+ * @param {string} typeName
+ * @param {string} [parentKey]
  * @param {boolean} [allowFieldLoss]
  */
-export const runTypeWizard = (
+export const changeTypeByWizard = async (
+  jira,
   forms,
-  {answers, start, status, ticketId},
+  ticketId,
+  typeName,
+  parentKey,
   allowFieldLoss,
-) => runWizard(forms, start, answers, status, ticketId, allowFieldLoss);
+) => {
+  const plan = await planTypeChange(jira, ticketId, typeName, parentKey);
+  if (!plan) return false;
+  const {answers, start, status} = plan;
+  await runWizard(forms, start, answers, status, ticketId, allowFieldLoss);
+  return true;
+};
