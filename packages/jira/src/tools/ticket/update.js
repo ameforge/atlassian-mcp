@@ -1,10 +1,13 @@
 import {z} from "zod";
 import {runBatch} from "../../batch.js";
 import {defineTool} from "../../define-tool.js";
-import {EPIC_LINK_FIELD, START_DATE_FIELD} from "../../ticket-fields.js";
+import {
+  EPIC_LINK_FIELD,
+  resolveCustomFields,
+  START_DATE_FIELD,
+} from "../../ticket-fields.js";
 import {estimateHint, withIssueTypes} from "../../valid-names.js";
 import {formSession} from "../../web-form.js";
-import {sprintId} from "../sprint/move.js";
 import {planTypeChange, runTypeWizard} from "./change-type.js";
 import {moveSubtaskParent} from "./move-subtask.js";
 
@@ -23,51 +26,6 @@ const verifyFieldApplied = async (
         `(still "${actual || noneText}"). ${hint}`,
     );
   }
-};
-
-// Field names map to ids per issue, and editmeta lists only what the edit screen and status allow.
-const resolveCustomFields = async (jira, ticket_id, custom_fields) => {
-  const {fields: meta = {}} =
-    (await jira("GET", `/issue/${ticket_id}/editmeta`)) ?? {};
-  const byName = new Map(
-    Object.entries(meta).map(([id, m]) => [m.name.toLowerCase(), {...m, id}]),
-  );
-  const entries = await Promise.all(
-    Object.entries(custom_fields).map(async ([name, value]) => {
-      const field = byName.get(name.toLowerCase());
-      if (!field) {
-        throw new Error(
-          `"${name}" is not editable on ${ticket_id}: the field is not on its edit screen, or its status blocks edits.`,
-        );
-      }
-      if (value === "") return [field.id, null];
-      if (field.schema?.custom?.endsWith(":gh-sprint")) {
-        const project = ticket_id.split("-")[0].toUpperCase();
-        return [field.id, (await sprintId(jira, project, value)).id];
-      }
-      if (field.schema?.type === "number") {
-        const number = Number(value);
-        if (Number.isNaN(number)) {
-          throw new Error(
-            `"${value}" is not a number, and ${field.name} takes a number.`,
-          );
-        }
-        return [field.id, number];
-      }
-      if (!field.allowedValues) return [field.id, value];
-      const label = (o) => o.value ?? o.name;
-      const option = field.allowedValues.find(
-        (o) => label(o)?.toLowerCase() === String(value).toLowerCase(),
-      );
-      if (!option) {
-        throw new Error(
-          `"${value}" is not a valid ${field.name}. Valid values: ${field.allowedValues.map(label).join(", ")}`,
-        );
-      }
-      return [field.id, {id: option.id}];
-    }),
-  );
-  return Object.fromEntries(entries);
 };
 
 // Type and parent changes open an interactive Jira wizard per ticket, so bulk updates leave them out.
