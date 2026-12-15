@@ -117,7 +117,7 @@ const readTicket = async (
     : [];
   // Without ?fields= Jira returns every field, inline comments and worklogs included.
   const fields = [
-    "summary,status,assignee,reporter,priority,duedate,timetracking",
+    "summary,status,issuetype,parent,assignee,reporter,priority,duedate,timetracking",
     `labels,description,subtasks,attachment,${START_DATE_FIELD}`,
     include_comments ? "comment" : null,
     ...custom.map((c) => c.id),
@@ -146,6 +146,8 @@ const readTicket = async (
     `Key: ${issue.key}`,
     `Summary: ${f.summary}`,
     `Status: ${f.status?.name}`,
+    line("Type", f.issuetype?.name),
+    line("Parent", f.parent?.key),
     `Assignee: ${f.assignee?.displayName || "Unassigned"}`,
     line("Reporter", f.reporter?.displayName),
     line("Priority", f.priority?.name),
