@@ -163,7 +163,16 @@ const readTicket = async (
     worklogs,
     line(
       "Attachments",
-      attachments.map((a) => `${a.filename} (#${a.id})`).join(", "),
+      attachments
+        .map((a) => {
+          const meta = [
+            `#${a.id}`,
+            a.author?.displayName,
+            a.created?.slice(0, 10),
+          ];
+          return `${a.filename} (${meta.filter(Boolean).join(", ")})`;
+        })
+        .join(", "),
     ),
     images.notes.length ? `Images:\n${images.notes.join("\n")}` : null,
   ]
@@ -206,7 +215,7 @@ export const registerGetTicket = (
           .boolean()
           .optional()
           .describe(
-            "Return image attachments (screenshots referenced as !name.png! in the description/comments) as viewable images (default false)",
+            "Return image attachments (screenshots referenced as !name.png! in the description/comments) as viewable images (default false); one ticket key only",
           ),
         include_worklogs: z
           .boolean()

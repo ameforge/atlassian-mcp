@@ -130,7 +130,9 @@ test("get_ticket returns image attachments as image blocks on request", async ()
   const server = fakeServer();
   const attachment = [
     {
+      author: {displayName: "Dev A"},
       content: "u1",
+      created: "2026-12-10T09:30:00.000+0700",
       filename: "shot.png",
       id: "1",
       mimeType: "image/png",
@@ -166,7 +168,7 @@ test("get_ticket returns image attachments as image blocks on request", async ()
   assert.equal(plain.content.length, 1);
   assert.match(
     plain.content[0].text,
-    /Attachments: shot.png \(#1\), spec.pdf \(#2\)/,
+    /Attachments: shot.png \(#1, Dev A, 2026-12-10\), spec.pdf \(#2\)/,
   );
   assert.equal(downloads.length, 0);
 
