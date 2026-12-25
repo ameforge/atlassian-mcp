@@ -85,6 +85,38 @@ for (const [method, says] of [
   });
 }
 
+for (const [why, code, failures, calls, outcome] of [
+  ["replays a POST that never connected", "UND_ERR_CONNECT_TIMEOUT", 1, 2, {}],
+  [
+    "gives up after three failed connects",
+    "UND_ERR_CONNECT_TIMEOUT",
+    3,
+    3,
+    {message: "fetch failed (UND_ERR_CONNECT_TIMEOUT)"},
+  ],
+  [
+    "does not replay a POST whose connection dropped",
+    "ECONNRESET",
+    1,
+    1,
+    {message: "fetch failed (ECONNRESET)"},
+  ],
+]) {
+  test(`send ${why}`, async () => {
+    const methods = stubFetch([]);
+    const answer = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      const res = await answer(url, init);
+      if (methods.length > failures) return res;
+      throw new TypeError("fetch failed", {cause: {code}});
+    };
+    const result = send("POST", "https://acme/x");
+    if (outcome.message) await assert.rejects(result, outcome);
+    else assert.deepEqual(await result, outcome);
+    assert.equal(methods.length, calls);
+  });
+}
+
 test("fetchHeaders times out waiting for headers only", {
   timeout: 2000,
 }, async (t) => {

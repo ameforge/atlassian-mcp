@@ -31,10 +31,13 @@ export const productRequest = ({
 }) => {
   /**
    * @param {string} method
-   * @returns {(err: Error) => never}
+   * @returns {(err: Error & {cause?: any}) => never}
    */
   const onTimeout = (method) => (err) => {
-    if (err.name !== "TimeoutError") throw err;
+    if (err.name !== "TimeoutError") {
+      if (err.cause?.code) err.message += ` (${err.cause.code})`;
+      throw err;
+    }
     throw new Error(
       replayable.includes(method)
         ? `${name} did not answer within ${TIMEOUT_MS / 1000}s; safe to retry`
@@ -58,7 +61,16 @@ export const productRequest = ({
         headers,
         method,
         signal: timeout ? AbortSignal.timeout(TIMEOUT_MS) : undefined,
-      }).catch(onTimeout(method));
+      }).catch((err) => {
+        // Never connected, so nothing was sent: even a write is safe to repeat.
+        if (
+          attempt < MAX_RETRIES &&
+          err.cause?.code === "UND_ERR_CONNECT_TIMEOUT"
+        )
+          return null;
+        return onTimeout(method)(err);
+      });
+      if (!res) continue;
       if (res.ok) return raw ? res.text() : parse(res);
       if (
         attempt < MAX_RETRIES &&
