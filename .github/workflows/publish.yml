@@ -31,7 +31,8 @@ jobs:
 
       # check, test and build already ran in release-it's before:init; pnpm pack
       # runs each package's prepare (pnpm build) and turns workspace:* into real
-      # versions; npm publish handles OIDC.
+      # versions; smoke.js stops a package that does not start, since users run
+      # @latest; npm publish handles OIDC.
       - name: Publish new versions and create GitHub releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,6 +56,7 @@ jobs:
             fi
 
             pnpm -C "packages/$dir" pack --pack-destination "$RUNNER_TEMP/$dir"
+            node scripts/smoke.js "$RUNNER_TEMP/$dir"/*.tgz
             npm publish "$RUNNER_TEMP/$dir"/*.tgz --access public
 
             if ! gh release view "$tag" > /dev/null 2>&1; then

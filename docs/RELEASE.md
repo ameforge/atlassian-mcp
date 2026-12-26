@@ -35,7 +35,9 @@ Không sửa code trong repo mirror: lần release sau ghi đè.
 
 Tag `atlassian-v*` kích hoạt `.github/workflows/publish.yml`, một lần cho mỗi lệnh release. Workflow publish mọi package có version chưa có trên npm (qua `pnpm pack` và npm trusted publishing, không cần token) và tạo GitHub release với danh sách commit của package. Package đã release mà chưa publish sẽ được publish ở lần release atlassian tiếp theo.
 
-Workflow lỗi thì publish tay: `pnpm publish:<jira|conf|bitbucket|atlassian>`, xác thực như mục Publish tay bên dưới. Không chạy lệnh này sau một release thành công.
+Trước khi publish mỗi package, workflow chạy `scripts/smoke.js`: cài gói vừa đóng vào thư mục tạm, khởi động server và kiểm tra nó liệt kê được tool. Nếu bước này lỗi, package đó và các package sau nó chưa lên npm, dù tag và mirror đã được push: sửa lỗi rồi release lại, không publish tay vì lệnh publish tay bỏ qua bước kiểm tra này.
+
+Workflow lỗi vì lý do khác thì publish tay: `pnpm publish:<jira|conf|bitbucket|atlassian>`, xác thực như mục Publish tay bên dưới. Không chạy lệnh này sau một release thành công.
 
 Không có workflow CI: hook `.githooks/pre-push` chạy check và test trước khi push lên `origin` (bỏ qua bằng `git push --no-verify`).
 
