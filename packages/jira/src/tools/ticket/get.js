@@ -135,7 +135,8 @@ const readTicket = async (
     .join("\n");
   // Unset fields are omitted, not printed as "Not set": the caller pays tokens for every line.
   const line = (label, value) => (value ? `${label}: ${value}` : null);
-  const hours = (seconds) => `${+((seconds ?? 0) / 3600).toFixed(2)}h`;
+  const hours = (seconds) =>
+    seconds == null ? "not set" : `${+(seconds / 3600).toFixed(2)}h`;
   const attachments = f.attachment || [];
   const images = include_images
     ? await fetchImages(attachments, download, image_limit)
@@ -214,7 +215,7 @@ export const registerGetTicket = (
           .array(z.string())
           .optional()
           .describe(
-            'More fields to show, by name or ID, e.g. ["Defect Origin", "customfield_10106"]',
+            'More fields to show, by name or ID, e.g. ["Defect Origin", "customfield_10006"]',
           ),
         image_limit: z
           .number()

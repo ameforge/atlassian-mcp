@@ -50,7 +50,7 @@ export const registerSearchTickets = (server, jiraRequest) => {
           .array(z.string())
           .optional()
           .describe(
-            'Show only the key and these fields, by name or ID, e.g. ["Story Points", "customfield_10106"]. To add up time, use timeoriginalestimate, timeestimate and timespent (seconds); the aggregatetime... fields also include subtasks, so adding a parent to its subtasks counts them twice',
+            'Show only the key and these fields, by name or ID, e.g. ["Fix Version/s", "customfield_10006"]. To add up time, use timeoriginalestimate, timeestimate and timespent (seconds); the aggregatetime... fields also include subtasks, so adding a parent to its subtasks counts them twice',
           ),
         jql: z
           .string()

@@ -406,7 +406,7 @@ test("get_ticket shows points, sprint, time and dates, and keeps a zero", async 
     fields: {
       aggregatetimeestimate: 0,
       aggregatetimeoriginalestimate: 5400,
-      aggregatetimespent: 7200,
+      aggregatetimespent: null,
       components: [{name: "API"}, {name: "Web"}],
       created: "2026-11-01T04:06:50.000+0000",
       customfield_10000: [
@@ -442,7 +442,7 @@ test("get_ticket shows points, sprint, time and dates, and keeps a zero", async 
       "Original Estimate: 1h",
       "Remaining Estimate: 0m",
       "Time Spent: 2h",
-      "Total with subtasks: estimated 1.5h, remaining 0h, spent 2h",
+      "Total with subtasks: estimated 1.5h, remaining 0h, spent not set",
       "Components: API, Web",
       "Fix Versions: 1.2",
       "Created: 2026-11-01",
