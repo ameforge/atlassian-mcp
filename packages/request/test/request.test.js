@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {productRequest} from "../src/index.js";
 
-const {fetchHeaders, send} = productRequest({
+const {download, send} = productRequest({
   name: "Acme",
   replayable: ["GET"],
 });
@@ -117,26 +117,36 @@ for (const [why, code, failures, calls, outcome] of [
   });
 }
 
-test("fetchHeaders times out waiting for headers only", {
+for (const [opts, message] of [
+  [undefined, "Acme API 404: <html>gone</html>"],
+  [{errorBody: false}, "Acme API 404"],
+])
+  test(`download fails with "${message}"`, async () => {
+    stubFetch([[404, "<html>gone</html>"]]);
+    await assert.rejects(download("https://acme/a", {}, opts), {message});
+  });
+
+test("download times out waiting for headers only", {
   timeout: 2000,
 }, async (t) => {
   t.mock.timers.enable({apis: ["setTimeout"]});
-  let signal;
   globalThis.fetch = (_url, init) =>
     new Promise((_, reject) => {
       init.signal.addEventListener("abort", () => reject(init.signal.reason));
     });
-  const silent = fetchHeaders("https://acme/a");
+  const silent = download("https://acme/a", {});
   t.mock.timers.tick(30_000);
   await assert.rejects(silent, {
     message: "Acme did not answer within 30s; safe to retry",
   });
 
-  globalThis.fetch = async (_url, init) => {
-    signal = init.signal;
-    return {ok: true};
-  };
-  await fetchHeaders("https://acme/a");
-  t.mock.timers.tick(30_000);
-  assert.equal(signal.aborted, false);
+  globalThis.fetch = async (_url, {signal}) => ({
+    arrayBuffer: async () => {
+      t.mock.timers.tick(30_000);
+      signal.throwIfAborted();
+      return new TextEncoder().encode("big").buffer;
+    },
+    ok: true,
+  });
+  assert.equal(String(await download("https://acme/a", {})), "big");
 });

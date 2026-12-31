@@ -3,6 +3,7 @@ import {appendFile, mkdir, readFile, writeFile} from "node:fs/promises";
 import {homedir} from "node:os";
 import {join} from "node:path";
 import {z} from "zod";
+import {errorKind} from "./index.js";
 
 const READ = /^(get|list|search|find|download|generate|compare)_/;
 
@@ -23,14 +24,6 @@ const isOff = () =>
 // shortcut: one file that only grows, about 70 bytes a call; rotate it if a
 // user ever logs enough calls for its size to matter.
 // The status or kind only, never the message: a message can quote ticket text or names.
-const errorKind = (text) =>
-  text.match(/ API (\d{3})\b/)?.[1] ??
-  (/did not answer/.test(text)
-    ? "timeout"
-    : /fetch failed/.test(text)
-      ? "network"
-      : "other");
-
 const record = async (pkg, tool, ok, err) => {
   if (isOff()) return;
   try {

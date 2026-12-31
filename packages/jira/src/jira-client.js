@@ -27,7 +27,7 @@ const HEADERS = {
 };
 
 // A 500 on POST may already have created a comment, a worklog or a transition, so it is not replayed.
-const {fetchHeaders, onTimeout, send} = productRequest({
+const {download, onTimeout, send} = productRequest({
   name: "Jira",
   replayable: ["GET", "PUT"],
 });
@@ -43,9 +43,12 @@ export const jiraRequest = (method, path, body) =>
 
 // Not jiraRequest: attachment content is binary and lives at an absolute URL outside /rest/api/2.
 export const jiraDownload = async (url) => {
-  const res = await fetchHeaders(url, {headers: {Authorization: AUTH_HEADER}});
-  if (!res.ok) throw new Error(`Jira API ${res.status}`);
-  return Buffer.from(await res.arrayBuffer()).toString("base64");
+  const bytes = await download(
+    url,
+    {Authorization: AUTH_HEADER},
+    {errorBody: false},
+  );
+  return bytes.toString("base64");
 };
 
 // Jira Server rejects an attachment POST without X-Atlassian-Token (XSRF check).

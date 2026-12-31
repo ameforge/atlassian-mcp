@@ -5,6 +5,21 @@ const MAX_RETRY_AFTER_S = 10;
 // A product that stops answering would otherwise hang the tool call forever.
 export const TIMEOUT_MS = 30_000;
 
+const apiError = (name, status, text) =>
+  new Error(`${name} API ${status}${text ? `: ${text}` : ""}`);
+
+/**
+ * The HTTP status, or "timeout", "network" or "other". Read from the text, which callers wrap in new errors.
+ * @param {string} text
+ */
+export const errorKind = (text) =>
+  text.match(/ API (\d{3})\b/)?.[1] ??
+  (/did not answer/.test(text)
+    ? "timeout"
+    : /fetch failed/.test(text)
+      ? "network"
+      : "other");
+
 /** @param {Response} res */
 const parseJson = async (res) => {
   // Not just 204: Jira answers POST /issueLink with 201 and an empty body.
@@ -85,27 +100,29 @@ export const productRequest = ({
         await new Promise((r) => setTimeout(r, waitMs));
         continue;
       }
-      throw new Error(
-        `${name} API ${res.status}: ${errorText(await res.text())}`,
-      );
+      throw apiError(name, res.status, errorText(await res.text()));
     }
   };
 
-  // Bounds only the wait for headers: a large attachment body may rightly take longer than TIMEOUT_MS.
-  const fetchHeaders = async (url, init = {}) => {
+  /**
+   * @param {string} url
+   * @param {Record<string, string>} headers
+   * @param {{errorBody?: boolean}} [opts]
+   */
+  const download = async (url, headers, {errorBody = true} = {}) => {
+    // Bounds only the wait for headers: a large attachment body may rightly take longer than TIMEOUT_MS.
     const ctl = new AbortController();
     const timer = setTimeout(
       () => ctl.abort(new DOMException("timeout", "TimeoutError")),
       TIMEOUT_MS,
     );
-    try {
-      return await fetch(url, {...init, signal: ctl.signal}).catch(
-        onTimeout(init.method ?? "GET"),
-      );
-    } finally {
-      clearTimeout(timer);
-    }
+    const res = await fetch(url, {headers, signal: ctl.signal})
+      .catch(onTimeout("GET"))
+      .finally(() => clearTimeout(timer));
+    if (!res.ok)
+      throw apiError(name, res.status, errorBody ? await res.text() : "");
+    return Buffer.from(await res.arrayBuffer());
   };
 
-  return {fetchHeaders, onTimeout, send};
+  return {download, onTimeout, send};
 };

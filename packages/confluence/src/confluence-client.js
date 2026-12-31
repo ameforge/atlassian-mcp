@@ -26,7 +26,7 @@ const HEADERS = {
 };
 
 // Only GET is replayed: a 500 on a write may already have saved it.
-const {fetchHeaders, send} = productRequest({
+const {download, send} = productRequest({
   name: "Confluence",
   parse: (res) => (res.status === 204 ? null : res.json()),
   replayable: ["GET"],
@@ -44,16 +44,8 @@ export const confluenceRequest = (method, path, body) => {
   });
 };
 
-export const confluenceDownload = async (path) => {
-  const res = await fetchHeaders(`${HOST}${path}`, {
-    headers: {Authorization: HEADERS.Authorization},
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Confluence API ${res.status}: ${text}`);
-  }
-  return Buffer.from(await res.arrayBuffer());
-};
+export const confluenceDownload = (path) =>
+  download(`${HOST}${path}`, {Authorization: HEADERS.Authorization});
 
 export const readForEdit = (pageId) =>
   confluenceRequest(

@@ -1,3 +1,5 @@
+import {errorKind} from "@ameforge/atlassian-request";
+
 const enc = encodeURIComponent;
 
 const headOf = async (bb, base, ref, mayBeNoBranch) => {
@@ -6,7 +8,7 @@ const headOf = async (bb, base, ref, mayBeNoBranch) => {
       await bb("GET", `${base}/refs/branches/${enc(ref)}?fields=target.hash`)
     ).target.hash;
   } catch (err) {
-    if (mayBeNoBranch && /^Bitbucket API 404\b/.test(err.message)) return ref;
+    if (mayBeNoBranch && errorKind(err.message) === "404") return ref;
     throw err;
   }
 };
