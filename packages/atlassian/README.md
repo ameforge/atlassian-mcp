@@ -89,26 +89,28 @@ Official setup guides:
 
 ## Environment variables
 
-| Variable                | Required   | Description                                                                      |
-| ----------------------- | ---------- | -------------------------------------------------------------------------------- |
-| `ATLASSIAN_MCP_TOOLS`   | no         | Comma-separated tool or package names to expose (default all)                    |
-| `ATLASSIAN_MCP_USAGE`   | no         | Set to `off` to turn off the local usage log (see Usage log)                     |
-| `ATLASSIAN_PASSWORD`    | yes*       | Password for Jira and Confluence                                                 |
-| `ATLASSIAN_USERNAME`    | yes*       | Username for Jira and Confluence                                                 |
-| `BITBUCKET_API_TOKEN`   | no         | Bitbucket Cloud API token; the Bitbucket tools appear only when it is set        |
-| `BITBUCKET_EMAIL`       | with token | Atlassian account email of the token; `ATLASSIAN_EMAIL` is read when it is unset |
-| `BITBUCKET_WORKSPACE`   | no         | Default workspace slug; without it every Bitbucket tool needs `workspace`        |
-| `CONFLUENCE_HOST`       | yes        | Base URL, e.g. `https://conf.company.com`                                        |
-| `CONFLUENCE_PASSWORD`   | no         | Confluence password; overrides `ATLASSIAN_PASSWORD`                              |
-| `CONFLUENCE_TOKEN`      | no         | Personal Access Token; when set, replaces username/password (*)                  |
-| `CONFLUENCE_USERNAME`   | no         | Confluence username; overrides `ATLASSIAN_USERNAME`                              |
-| `JIRA_EPIC_LINK_FIELD`  | no         | Custom field ID for "Epic Link" (default `customfield_10001`)                    |
-| `JIRA_HOST`             | yes        | Base URL, e.g. `https://jira.company.com`                                        |
-| `JIRA_PASSWORD`         | no         | Jira password; overrides `ATLASSIAN_PASSWORD`                                    |
-| `JIRA_START_DATE_FIELD` | no         | Custom field ID for "Start date" (default `customfield_11300`)                   |
-| `JIRA_TIMEZONE`         | no         | Timezone for WorklogPRO form (default: this machine's timezone)                  |
-| `JIRA_TOKEN`            | no         | Personal Access Token; when set, replaces username/password (*)                  |
-| `JIRA_USERNAME`         | no         | Jira username; overrides `ATLASSIAN_USERNAME`                                    |
+| Variable                  | Required   | Description                                                                      |
+| ------------------------- | ---------- | -------------------------------------------------------------------------------- |
+| `ATLASSIAN_MCP_TOOLS`     | no         | Comma-separated tool or package names to expose (default all)                    |
+| `ATLASSIAN_MCP_USAGE`     | no         | Set to `off` to turn off the local usage log (see Usage log)                     |
+| `ATLASSIAN_PASSWORD`      | yes*       | Password for Jira and Confluence                                                 |
+| `ATLASSIAN_USERNAME`      | yes*       | Username for Jira and Confluence                                                 |
+| `BITBUCKET_API_TOKEN`     | no         | Bitbucket Cloud API token; the Bitbucket tools appear only when it is set        |
+| `BITBUCKET_EMAIL`         | with token | Atlassian account email of the token; `ATLASSIAN_EMAIL` is read when it is unset |
+| `BITBUCKET_WORKSPACE`     | no         | Default workspace slug; without it every Bitbucket tool needs `workspace`        |
+| `CONFLUENCE_HOST`         | yes        | Base URL, e.g. `https://conf.company.com`                                        |
+| `CONFLUENCE_PASSWORD`     | no         | Confluence password; overrides `ATLASSIAN_PASSWORD`                              |
+| `CONFLUENCE_TOKEN`        | no         | Personal Access Token; when set, replaces username/password (*)                  |
+| `CONFLUENCE_USERNAME`     | no         | Confluence username; overrides `ATLASSIAN_USERNAME`                              |
+| `JIRA_EPIC_LINK_FIELD`    | no         | Custom field ID for "Epic Link" (default `customfield_10001`)                    |
+| `JIRA_STORY_POINTS_FIELD` | no         | Custom field ID for "Story Points" (default `customfield_10006`)                 |
+| `JIRA_SPRINT_FIELD`       | no         | Custom field ID for "Sprint" (default `customfield_10000`)                       |
+| `JIRA_HOST`               | yes        | Base URL, e.g. `https://jira.company.com`                                        |
+| `JIRA_PASSWORD`           | no         | Jira password; overrides `ATLASSIAN_PASSWORD`                                    |
+| `JIRA_START_DATE_FIELD`   | no         | Custom field ID for "Start date" (default `customfield_11300`)                   |
+| `JIRA_TIMEZONE`           | no         | Timezone for WorklogPRO form (default: this machine's timezone)                  |
+| `JIRA_TOKEN`              | no         | Personal Access Token; when set, replaces username/password (*)                  |
+| `JIRA_USERNAME`           | no         | Jira username; overrides `ATLASSIAN_USERNAME`                                    |
 
 `ATLASSIAN_API_TOKEN` alone does not turn on the Bitbucket tools here; set `BITBUCKET_API_TOKEN`.
 
