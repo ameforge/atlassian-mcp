@@ -55,16 +55,14 @@ export const jiraDownload = async (url) => {
 export const jiraUpload = async (ticketId, filename, bytes) => {
   const form = new FormData();
   form.append("file", new Blob([bytes]), filename);
-  const res = await fetch(`${BASE}/issue/${ticketId}/attachments`, {
+  return send("POST", `${BASE}/issue/${ticketId}/attachments`, {
     body: form,
     headers: {
       Accept: "application/json",
       Authorization: AUTH_HEADER,
       "X-Atlassian-Token": "no-check",
     },
-    method: "POST",
+    // A large file may rightly take longer.
+    timeout: false,
   });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`Jira API ${res.status}: ${text}`);
-  return JSON.parse(text);
 };
