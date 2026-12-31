@@ -36,7 +36,7 @@ const UNKNOWN_USER =
 const UNKNOWN_OPTION =
   /(?:The option '[^']+' for field|does not exist for the field) '(?!(?:issuetype|type|priority|assignee)')([^']+)'/;
 
-export const withJqlNames = (call, jira) =>
+const withJqlNames = (call, jira) =>
   withValidNames(
     () =>
       withValidNames(
@@ -80,6 +80,19 @@ export const withJqlNames = (call, jira) =>
       ).results.map((r) => r.value);
     },
   );
+
+/**
+ * @param {Function} jira
+ * @param {{fields: string, jql: string, maxResults: number}} query
+ */
+export const searchIssues = (jira, {fields, jql, maxResults}) => {
+  const params = new URLSearchParams({
+    fields,
+    jql,
+    maxResults: String(maxResults),
+  });
+  return withJqlNames(() => jira("GET", `/search?${params}`), jira);
+};
 
 // Jira names the screen, not the fix, so callers kept retrying the same estimate.
 export const estimateHint = (message) =>

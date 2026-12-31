@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
+import {registerGenerateReleaseNotes} from "../src/tools/release/generate.js";
 import {registerCreateTicket} from "../src/tools/ticket/create.js";
 import {registerSearchTickets} from "../src/tools/ticket/search.js";
 import {registerUpdateTicket} from "../src/tools/ticket/update.js";
@@ -13,6 +14,8 @@ const OPTION_JQL = `Jira API 400: {"errorMessages":["The option 'Requirement' fo
 const LINK_JQL = `Jira API 400: {"errorMessages":["Issue link type 'causes' could not be found in function 'linkedIssues'."],"errors":{}}`;
 const NO_TIMETRACKING = `Jira API 400: {"errorMessages":[],"errors":{"timetracking":"Field 'timetracking' cannot be set. It is not on the appropriate screen, or unknown."}}`;
 const ISSUE_TYPE_FIELD = `Jira API 400: {"errorMessages":[],"errors":{"issuetype":"Could not find issuetype by id or name."}}`;
+// Not from a session: ASSIGNEE_JQL's wording with another value and field.
+const VERSION_JQL = `Jira API 400: {"errorMessages":["The value 'v9' does not exist for the field 'fixVersion'."],"errors":{}}`;
 
 const UPDATE_PLAN = "/issue/PROJ-12?fields=issuetype,status,project";
 const LOOKUPS = {
@@ -31,6 +34,9 @@ const LOOKUPS = {
     ],
   },
   "/issuetype": [{name: "Task"}, {name: "QA Sub-Task"}, {name: "Task"}],
+  "/jql/autocompletedata/suggestions?fieldName=fixVersion&fieldValue=": {
+    results: [{displayName: "v1.0", value: "v1.0"}],
+  },
   "/jql/autocompletedata/suggestions?fieldName=Root+Cause&fieldValue=": {
     results: [
       {
@@ -101,6 +107,14 @@ for (const [register, name, args, jiraError, lookup, valid] of [
     LINK_JQL,
     "/issueLinkType",
     'Valid link names (as linkedIssues takes them): "is blocked by", "blocks", "relates to"',
+  ],
+  [
+    registerGenerateReleaseNotes,
+    "generate_release_notes",
+    {fix_version: "v9"},
+    VERSION_JQL,
+    "/jql/autocompletedata/suggestions?fieldName=fixVersion&fieldValue=",
+    "Valid values (Jira suggests at most 15, quoted as JQL takes them): v1.0",
   ],
   [
     registerCreateTicket,
