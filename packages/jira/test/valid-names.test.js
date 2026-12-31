@@ -10,6 +10,7 @@ const ISSUE_TYPE_JQL = `Jira API 400: {"errorMessages":["The value 'QA-Subtask' 
 const PRIORITY_JQL = `Jira API 400: {"errorMessages":["The value 'Highest' does not exist for the field 'priority'."],"errors":{}}`;
 const ASSIGNEE_JQL = `Jira API 400: {"errorMessages":["The value 'Nguyen Van A' does not exist for the field 'assignee'."],"errors":{}}`;
 const OPTION_JQL = `Jira API 400: {"errorMessages":["The option 'Requirement' for field 'Root Cause' does not exist."],"errors":{}}`;
+const LINK_JQL = `Jira API 400: {"errorMessages":["Issue link type 'causes' could not be found in function 'linkedIssues'."],"errors":{}}`;
 const NO_TIMETRACKING = `Jira API 400: {"errorMessages":[],"errors":{"timetracking":"Field 'timetracking' cannot be set. It is not on the appropriate screen, or unknown."}}`;
 const ISSUE_TYPE_FIELD = `Jira API 400: {"errorMessages":[],"errors":{"issuetype":"Could not find issuetype by id or name."}}`;
 
@@ -22,6 +23,12 @@ const LOOKUPS = {
       status: {name: "Open"},
     },
     id: "12",
+  },
+  "/issueLinkType": {
+    issueLinkTypes: [
+      {inward: "is blocked by", name: "Blocker", outward: "blocks"},
+      {inward: "relates to", name: "Relates", outward: "relates to"},
+    ],
   },
   "/issuetype": [{name: "Task"}, {name: "QA Sub-Task"}, {name: "Task"}],
   "/jql/autocompletedata/suggestions?fieldName=Root+Cause&fieldValue=": {
@@ -88,6 +95,14 @@ for (const [register, name, args, jiraError, lookup, valid] of [
     'Valid values (Jira suggests at most 15, quoted as JQL takes them): "Functional requirements", Design',
   ],
   [
+    registerSearchTickets,
+    "search_tickets",
+    {jql: 'issue in linkedIssues("PROJ-1", "causes")'},
+    LINK_JQL,
+    "/issueLinkType",
+    'Valid link names (as linkedIssues takes them): "is blocked by", "blocks", "relates to"',
+  ],
+  [
     registerCreateTicket,
     "create_ticket",
     {issue_type: "QA-Subtask", project: "PROJ", summary: "x"},
@@ -122,6 +137,19 @@ test("an unrelated Jira error passes through without a lookup", async () => {
   );
   assert.equal(r.text, err);
   assert.deepEqual(r.lookups, []);
+});
+
+test("search_tickets returns Jira's own error when the lookup of valid names fails", async () => {
+  const server = fakeServer();
+  const paths = [];
+  registerSearchTickets(server, async (_method, path) => {
+    paths.push(path.split("?")[0]);
+    throw new Error(path.startsWith("/search") ? LINK_JQL : "Jira API 503");
+  });
+  const result = await server.tools.get("search_tickets")({jql: "x"});
+  assert.equal(result.isError, true);
+  assert.equal(result.content[0].text, LINK_JQL);
+  assert.deepEqual(paths, ["/search", "/issueLinkType"]);
 });
 
 test("update_ticket clears a date given as an empty string", async () => {

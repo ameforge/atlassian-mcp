@@ -12,6 +12,9 @@ const withValidNames = async (call, pattern, label, names) => {
   }
 };
 
+export const linkTypes = async (jira) =>
+  (await jira("GET", "/issueLinkType")).issueLinkTypes;
+
 export const withIssueTypes = (call, jira, project) =>
   // JQL: "... for the field 'issuetype'" (or 'type'); create/update: {"issuetype":"..."}.
   withValidNames(
@@ -39,7 +42,16 @@ export const withJqlNames = (call, jira) =>
       withValidNames(
         () =>
           withValidNames(
-            () => withIssueTypes(call, jira),
+            () =>
+              withValidNames(
+                () => withIssueTypes(call, jira),
+                /Issue link type '.+' could not be found/,
+                "link names (as linkedIssues takes them)",
+                async () =>
+                  (await linkTypes(jira))
+                    .flatMap((t) => [t.inward, t.outward])
+                    .map((n) => `"${n}"`),
+              ),
             /field 'priority'/,
             "priorities",
             async () => (await jira("GET", "/priority")).map((p) => p.name),
