@@ -24,7 +24,7 @@ export const showValue = (v) => {
 export const READ_BACK_NOTE =
   "The result shows what Jira saved, so get_ticket is not needed to confirm it.";
 
-const clean = (text) => text.replace(/\r\n/g, "\n").trim();
+export const clean = (text) => text.replace(/\r\n/g, "\n").trim();
 
 export const textCheck = (sent, saved) => {
   if (typeof saved !== "string") return "saved text not returned";

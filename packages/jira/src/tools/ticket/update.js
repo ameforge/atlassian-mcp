@@ -2,6 +2,7 @@ import {z} from "zod";
 import {runBatch} from "../../batch.js";
 import {defineTool} from "../../define-tool.js";
 import {
+  clean,
   EPIC_LINK_FIELD,
   READ_BACK_NOTE,
   resolveCustomFields,
@@ -141,7 +142,11 @@ export const registerUpdateTicket = (
         ((await jira("GET", `/issue/${ticket_id}?fields=description`)).fields
           .description ||
           "");
-      fields.description = `${existing}\n\n--- Implementation Notes ---\n${implementation_notes}`;
+      const notes = `--- Implementation Notes ---\n${implementation_notes}`;
+      // A call that timed out may have saved them, and its error says it is safe to retry.
+      fields.description = clean(existing).endsWith(clean(notes))
+        ? existing
+        : `${existing}\n\n${notes}`;
     }
 
     if (priority !== undefined) fields.priority = {name: priority};

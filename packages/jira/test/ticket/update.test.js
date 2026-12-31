@@ -149,6 +149,31 @@ test("update_ticket appends implementation notes to a description sent in the sa
   ]);
 });
 
+test("update_ticket does not append the same implementation notes again on a retry", async () => {
+  const server = fakeServer();
+  let saved = "Base";
+  let puts = 0;
+  registerUpdateTicket(server, async (method, _path, body) => {
+    if (method === "GET") return {fields: {description: saved}};
+    saved = body.fields.description.replace(/\r?\n/g, "\r\n");
+    if (++puts > 1) return null;
+    throw new Error("Jira did not answer within 30s; safe to retry");
+  });
+  const append = (implementation_notes) =>
+    server.tools.get("update_ticket")({
+      implementation_notes,
+      ticket_id: "PROJ-1",
+    });
+
+  assert.equal((await append("Done")).isError, true);
+  assert.equal((await append("Done")).isError, undefined);
+  await append("More");
+  assert.equal(
+    saved.replaceAll("\r\n", "\n"),
+    "Base\n\n--- Implementation Notes ---\nDone\n\n--- Implementation Notes ---\nMore",
+  );
+});
+
 test("update_ticket succeeds when Jira applies the requested Epic Link", async () => {
   const server = fakeServer();
   const calls = [];
